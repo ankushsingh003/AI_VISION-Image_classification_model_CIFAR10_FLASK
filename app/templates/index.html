@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIFAR-10 Smart Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-brain"></i> AI Vision
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active">Home</a>
+            <a href="#">About Model</a>
+            <a href="#">Contact</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container">
+            <div class="header-section">
+                <h1>Image Classifier</h1>
+                <h2>CIFAR-10 Neural Network</h2>
+                <p>Upload any image to detect objects instantly.</p>
+            </div>
+
+            <form action="/" method="post" enctype="multipart/form-data" id="uploadForm">
+                <div class="upload-box" id="dropZone">
+                    <input type="file" name="file" id="fileInput" accept="image/*" required>
+                    <label for="fileInput" class="upload-label">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <span class="upload-heading">Drag & Drop Area</span>
+                        <span class="upload-subtext">or click to browse JPG/PNG</span>
+                    </label>
+                    <p id="fileName"></p>
+                </div>
+
+                <button type="submit" class="btn-predict" onclick="showLoader()">
+                    <i class="fas fa-search"></i> Analyze Image
+                </button>
+            </form>
+
+            <div class="loader" id="loader"></div>
+
+            {% if prediction %}
+            <div class="result-box">
+                <h3 class="result-title">Analysis Result</h3>
+                <p class="prediction-text">Detected Object: <span class="class-name">{{ prediction }}</span></p>
+                {% if image_url %}
+                <img src="{{ image_url }}" alt="Uploaded Image" class="result-image">
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="result-box error-box">
+                <p class="error-text"><i class="fas fa-exclamation-circle"></i> {{ error }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <h3>AI VISION</h3>
+            <p>This project utilizes a Convolutional Neural Network (CNN) trained on the CIFAR-10 dataset to identify
+                and classify images into one of 10 distinct categories with high accuracy.</p>
+            <p class="creator">Created by Ankush Singh</p>
+        </div>
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileName');
+        const dropZone = document.getElementById('dropZone');
+
+        // File Select Handler
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files.length > 0) {
+                fileNameDisplay.textContent = "Selected: " + this.files[0].name;
+                dropZone.classList.add('active-drop');
+            }
+        });
+
+        // Show Loader
+        function showLoader() {
+            if (fileInput.files.length > 0) {
+                document.getElementById('loader').style.display = 'block';
+            }
+        }
+
+        // Drag and Drop Effects
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            dropZone.classList.add('active-drop');
+
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                fileNameDisplay.textContent = "Selected: " + e.dataTransfer.files[0].name;
+            }
+        });
+    </script>
+</body>
+
+</html>
